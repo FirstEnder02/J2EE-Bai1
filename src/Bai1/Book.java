@@ -26,9 +26,6 @@ public class Book {
     public void setAuthor(String author) { this.author = author; }
     public long getPrice() { return price; }
     public void setPrice(long price) { this.price = price; }
-
-    
-
     public void input(List<Book> existingBooks) {
         Scanner x = new Scanner(System.in);
         while (true) {
@@ -70,7 +67,6 @@ public class Book {
             }
         }
     }
-
     public void output() {
         String msg = """
             BOOK: id=%d, title=%s, author=%s, price=%d""".formatted(id, title, author, price);

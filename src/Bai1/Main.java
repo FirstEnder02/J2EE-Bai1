@@ -22,7 +22,6 @@ public class Main {
             7. Tìm kiếm theo tác giả
             0. Thoát
             Chọn chức năng:""";
-
         int chon = -1;
         do {
             System.out.print(msg);
