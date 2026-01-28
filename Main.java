@@ -1,17 +1,55 @@
-package Bai1;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Scanner;
-import java.util.Optional;
-import java.util.stream.Collectors;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.util.*;
+import java.text.Normalizer;
+import com.google.gson.Gson;
+import com.google.gson.JsonObject;
+import com.google.gson.GsonBuilder;
 
 public class Main {
+    static List<Book> loadBooks() throws Exception {
+        String json = Files.readString(
+            Paths.get("db.json"),
+            StandardCharsets.UTF_8
+        );
+        
+        Gson gson = new Gson();
+        JsonObject obj = gson.fromJson(json, JsonObject.class);
+        Book[] bookArray = gson.fromJson(obj.get("books"), Book[].class);
+        return new ArrayList<>(Arrays.asList(bookArray));
+    }
+    static void saveBooks(List<Book> books) throws Exception {
+    Gson gson = new GsonBuilder()
+            .setPrettyPrinting()
+            .create();
+
+    JsonObject obj = new JsonObject();
+    obj.add("books", gson.toJsonTree(books));
+    Files.writeString(
+        Paths.get("db.json"),
+        gson.toJson(obj),
+        StandardCharsets.UTF_8
+    );
+}
+    static String normalize(String s) {
+        return Normalizer.normalize(s, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "")
+                .toLowerCase()
+                .trim();
+    }
+
+
     public static void main(String[] args) {
-        List<Book> listBook = new ArrayList<>();
-        Scanner x = new Scanner(System.in);
+        List<Book> listBook;
+        try {
+            listBook = loadBooks();
+            System.out.println("Đã tải " + listBook.size() + " cuốn sách từ db.json.");
+        } catch (Exception e) {
+            System.out.println("Không thể tải dữ liệu từ db.json: " + e.getMessage());
+            listBook = new ArrayList<>();
+        }
+        Scanner x = new Scanner(System.in, StandardCharsets.UTF_8);
         String msg = """
-            
             Chương trình quản lý sách
             1. Thêm 1 cuốn sách
             2. Xóa 1 cuốn sách
@@ -32,11 +70,16 @@ public class Main {
                 continue;
             }
             switch (chon) {
-                case 1 -> {
-                    Book newBook = new Book();
+                case 1 -> {Book newBook = new Book();
                     newBook.input(listBook);
                     listBook.add(newBook);
                     System.out.println("Thêm sách thành công.");
+                    try {
+                        saveBooks(listBook);
+                        System.out.println("Đã lưu thay đổi vào db.json.");
+                    } catch (Exception e) {
+                        System.out.println("Lỗi khi lưu file: " + e.getMessage());
+                    }
                 }
                 case 2 -> {
                     while (true) {
@@ -50,19 +93,17 @@ public class Main {
                         try {
                             int bookid = Integer.parseInt(input);
                             Optional<Book> find = listBook.stream().filter(p -> p.getId() == bookid).findFirst();
-                            if (find.isPresent()) {
-                                System.out.println("Thông tin sách chuẩn bị xóa:");
-                                find.get().output();
-                                System.out.print("Xác nhận xóa? (Y/N): ");
-                                if (x.nextLine().equalsIgnoreCase("Y")) {
-                                    listBook.remove(find.get());
-                                    System.out.println("Đã xóa sách thành công");
-                                } else {
-                                    System.out.println("Hủy bỏ xóa.");
+                            if (x.nextLine().equalsIgnoreCase("Y")) {
+                                listBook.remove(find.get());
+                                System.out.println("Đã xóa sách thành công");
+                                try {
+                                    saveBooks(listBook);
+                                    System.out.println("Đã lưu thay đổi vào db.json.");
+                                } catch (Exception e) {
+                                    System.out.println("Lỗi khi lưu file: " + e.getMessage());
                                 }
-                                break;
                             } else {
-                                System.out.println("Mã sách không hợp lệ");
+                                System.out.println("Hủy bỏ xóa.");
                             }
                         } catch (NumberFormatException e) {
                             System.out.println("Mã sách không hợp lệ");
@@ -108,7 +149,13 @@ public class Main {
                                     }
                                 }
                                 System.out.println("Cập nhật thành công.");
-                                break;
+                                    try {
+                                        saveBooks(listBook);
+                                        System.out.println("Đã lưu thay đổi vào db.json.");
+                                    } catch (Exception e) {
+                                        System.out.println("Lỗi khi lưu file: " + e.getMessage());
+                                    }
+                                    break;
                             } else {
                                 System.out.println("Mã sách không hợp lệ");
                             }
@@ -163,6 +210,7 @@ public class Main {
                     else found.forEach(Book::output);
                 }
             }
+            System.out.println("\n ");
         } while (chon != 0);
     }
 }

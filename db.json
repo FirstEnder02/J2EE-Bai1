@@ -1,0 +1,34 @@
+﻿{
+  "books": [
+    {
+      "id": 1,
+      "title": "Lập trình Java cơ bản",
+      "author": "Nguyễn Văn A",
+      "price": 85000
+    },
+    {
+      "id": 2,
+      "title": "Lập trình hướng đối tượng",
+      "author": "Trần Văn B",
+      "price": 95000
+    },
+    {
+      "id": 3,
+      "title": "Cấu trúc dữ liệu và giải thuật",
+      "author": "Lê Văn C",
+      "price": 120000
+    },
+    {
+      "id": 4,
+      "title": "D�o",
+      "author": "Phạm Thị D",
+      "price": 70000
+    },
+    {
+      "id": 5,
+      "title": "Clean Code",
+      "author": "Robert C. Martin",
+      "price": 150000
+    }
+  ]
+}
