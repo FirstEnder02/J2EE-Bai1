@@ -1,4 +1,4 @@
-﻿{
+{
   "books": [
     {
       "id": 1,
@@ -29,6 +29,12 @@
       "title": "Clean Code",
       "author": "Robert C. Martin",
       "price": 150000
+    },
+    {
+      "id": 6,
+      "title": "Miku",
+      "author": "Teto",
+      "price": 65000
     }
   ]
 }
