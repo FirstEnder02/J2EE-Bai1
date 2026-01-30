@@ -35,7 +35,17 @@ public class Main {
                 .toLowerCase()
                 .trim();
     }
+    static void printInvalid(String reason) {
+        System.out.println("Không hợp lệ (" + reason + ")");
+    }
 
+    static boolean isNonNegativeInteger(String s) {
+        return s != null && s.matches("\\d+");
+    }
+
+    static boolean isNonNegativeLong(String s) {
+        return s != null && s.matches("\\d+");
+    }
     public static void main(String[] args) {
         List<Book> listBook;
         try {
@@ -72,9 +82,12 @@ public class Main {
             switch (chon) {
                 case 1 -> {
                     Book newBook = new Book();
+                    boolean canceled = false;
+
                     while (true) {
-                        System.out.print("Nhập mã sách (Nhập Enter để xem danh sách): ");
+                        System.out.print("Nhập mã sách (Enter để xem danh sách, nhập CANCEL để hủy): ");
                         String input = x.nextLine().trim();
+                        if (input.equalsIgnoreCase("CANCEL")) { canceled = true; break; }
                         if (input.isEmpty()) {
                             if (listBook.isEmpty()) {
                                 System.out.println("Danh sách trống");
@@ -83,22 +96,25 @@ public class Main {
                             }
                             continue;
                         }
+
                         try {
                             int newId = Integer.parseInt(input);
-                            if (newId < 0) {
-                                System.out.println("Không hợp lệ (Mã sách phải lớn hơn hoặc bằng 0)");
+                            if (newId <= 0) {
+                                printInvalid("Phải lớn hơn 0");
                                 continue;
                             }
                             if (listBook.stream().anyMatch(b -> b.getId() == newId)) {
-                                System.out.println("Không hợp lệ (Mã sách đã tồn tại)");
+                                printInvalid("Mã sách đã tồn tại");
                                 continue;
                             }
                             newBook.setId(newId);
                             break;
                         } catch (NumberFormatException e) {
-                            System.out.println("Không hợp lệ (Mã sách không hợp lệ)");
+                            printInvalid("Mã sách không hợp lệ");
                         }
                     }
+
+                    if (canceled) continue;
 
                     System.out.print("Nhập tên sách: ");
                     newBook.setTitle(x.nextLine());
@@ -106,20 +122,26 @@ public class Main {
                     System.out.print("Nhập Tác giả: ");
                     newBook.setAuthor(x.nextLine());
 
-                    System.out.print("Nhập Đơn giá: ");
                     while (true) {
+                        System.out.print("Nhập Đơn giá: ");
                         String priceInput = x.nextLine().trim();
+                        if (priceInput.equalsIgnoreCase("CANCEL")) { canceled = true; break; }
+
                         try {
                             long price = Long.parseLong(priceInput);
+                            if (price <= 0) {
+                                printInvalid("Phải lớn hơn 0");
+                                continue;
+                            }
                             newBook.setPrice(price);
                             break;
                         } catch (NumberFormatException e) {
-                            System.out.print("Không hợp lệ (Giá phải là số nguyên). Nhập lại Đơn giá: ");
+                            printInvalid("Giá sách không hợp lệ");
                         } catch (IllegalArgumentException e) {
-                            System.out.print("Không hợp lệ (" + e.getMessage() + "). Nhập lại Đơn giá: ");
+                            printInvalid(e.getMessage());
                         }
                     }
-
+                    if (canceled) continue;
                     System.out.println("Thông tin sách đang thêm:");
                     newBook.output();
                     System.out.print("Xác nhận lưu sách mới? (Y/N): ");
@@ -131,14 +153,14 @@ public class Main {
                             System.out.print("Vui lòng nhập Y hoặc N: ");
                             conf = x.nextLine().trim();
                         }
-                    } 
+                    }
                     if (conf.equalsIgnoreCase("Y")) {
                         listBook.add(newBook);
                         try {
                             saveBooks(listBook);
                             System.out.println("Đã thêm vào db.json.");
                         } catch (Exception e) {
-                            System.out.println("Không hợp lệ (Lỗi khi thêm: " + e.getMessage() + ")");
+                            printInvalid("Lỗi khi thêm: " + e.getMessage());
                         }
                     } else if (conf.equalsIgnoreCase("N")) {
                         System.out.println("Hủy thêm sách.");
@@ -146,9 +168,9 @@ public class Main {
                 }
                 case 2 -> {
                     while (true) {
-                        System.out.print("Nhập mã sách cần xóa (Nhấn Enter để xem danh sách; nhập CANCEL để quay về menu): ");
+                        System.out.print("Nhập mã sách(Enter để xem danh sách, nhập CANCEL để hủy): ");
                         String input = x.nextLine().trim();
-                        if (input.equalsIgnoreCase("CANCEL")) { break; }
+                        if (input.equals("CANCEL")) break;
                         if (input.isEmpty()) {
                             if (listBook.isEmpty()) System.out.println("Danh sách trống.");
                             else listBook.forEach(Book::output);
@@ -195,12 +217,9 @@ public class Main {
                 }
                 case 3 -> {
                     while (true) {
-                        System.out.print("Nhập mã sách (Nhấn Enter để xem danh sách; nhập CANCEL để quay về menu): ");
+                        System.out.print("Nhập mã sách (Enter để xem danh sách, nhập CANCEL để hủy): ");
                         String input = x.nextLine().trim();
-                        if (input.equalsIgnoreCase("CANCEL")) {
-                            System.out.println("Hủy chỉnh sửa, quay về menu.");
-                            break;
-                        }
+                        if (input.equalsIgnoreCase("CANCEL")) break;
                         if (input.isEmpty()) {
                             if (listBook.isEmpty()) System.out.println("Danh sách trống");
                             else listBook.forEach(Book::output);
@@ -237,14 +256,23 @@ public class Main {
                                             b.setAuthor(x.nextLine());
                                         }
                                         case 3 -> {
-                                            System.out.print("Nhập giá mới: ");
-                                            try {
-                                                long newPrice = Long.parseLong(x.nextLine());
-                                                b.setPrice(newPrice);
-                                            } catch (NumberFormatException e) {
-                                                System.out.println("Không hợp lệ (Giá không hợp lệ, phải là số nguyên)");
-                                            } catch (IllegalArgumentException e) {
-                                                System.out.println("Không hợp lệ (" + e.getMessage() + ")");
+                                            while (true) {
+                                                System.out.print("Nhập giá mới (Nhập CANCEL để hủy): ");
+                                                String priceInput = x.nextLine().trim();
+                                                if (priceInput.equalsIgnoreCase("CANCEL")) break;
+                                                try {
+                                                    long newPrice = Long.parseLong(priceInput);
+                                                    if (newPrice < 0) {
+                                                        System.out.println("Không hợp lệ (Giá phải lớn hơn hoặc bằng 0)");
+                                                        continue;
+                                                    }
+                                                    b.setPrice(newPrice);
+                                                    break;
+                                                } catch (NumberFormatException e) {
+                                                    System.out.println("Không hợp lệ (Giá sách không hợp lệ)");
+                                                } catch (IllegalArgumentException e) {
+                                                    System.out.println("Không hợp lệ (" + e.getMessage() + ")");
+                                                }
                                             }
                                         }
                                         case 0 -> editing = false;
@@ -266,7 +294,6 @@ public class Main {
                         }
                     }
                 }
-
                 case 4 -> {
                     if (listBook.isEmpty()) {
                         System.out.println("Danh sách trống");
@@ -293,37 +320,33 @@ public class Main {
 
                 case 6 -> {
                     while (true) {
-                        System.out.print("Nhập số lượng cuốn sách (K phải là số nguyên, nhập CANCEL để quay lại): ");
+                        System.out.print("Nhập số lượng cuốn sách (Nhập CANCEL để quay lại): ");
                         String kInput = x.nextLine().trim();
-                        if (kInput.equalsIgnoreCase("CANCEL")) break;
-
+                        if (kInput.equals("CANCEL")) { break; }
                         int k;
                         try {
                             k = Integer.parseInt(kInput);
                             if (k <= 0) {
-                                System.out.println("Không hợp lệ (Số lượng phải lớn hơn 0). Nhập lại.");
+                                System.out.println("Không hợp lệ (Số lượng phải lớn hơn 0).");
                                 continue;
                             }
                         } catch (NumberFormatException e) {
-                            System.out.println("Không hợp lệ (Số lượng không hợp lệ). Nhập lại.");
+                            System.out.println("Không hợp lệ (Số lượng không hợp lệ).");
                             continue;
                         }
                         while (true) {
-                            System.out.print("Nhập giá cuốn sách (số nguyên, nhập CANCEL để quay lại): ");
+                            System.out.print("Nhập giá cuốn sách (Nhập CANCEL để quay lại): ");
                             String pInput = x.nextLine().trim();
-                            if (pInput.equalsIgnoreCase("CANCEL")) {
-                                break;
-                            }
-
+                            if (pInput.equals("CANCEL")) { break; }
                             long p;
                             try {
                                 p = Long.parseLong(pInput);
                                 if (p <= 0) {
-                                    System.out.println("Không hợp lệ (Giá phải lớn hơn 0). Nhập lại.");
+                                    System.out.println("Không hợp lệ (Giá phải lớn hơn 0).");
                                     continue;
                                 }
                             } catch (NumberFormatException e) {
-                                System.out.println("Không hợp lệ (Giá không hợp lệ). Nhập lại.");
+                                System.out.println("Không hợp lệ (Giá không hợp lệ).");
                                 continue;
                             }
                             final long maxPrice = p;
